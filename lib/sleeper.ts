@@ -4,7 +4,8 @@ export const TARGET_LEAGUES = [
     '1312669964519378944', // UEFA Conference League
     '1312112556642410496', // Gaffers
     '1312099671946047488', // Gaymeners
-    '1266853912183312384', // Meme League 
+    '1266853912183312384', // Meme League
+    '1265069213794435072' // Godly
 ];
 
 // --- MOCK DATA FOR THE REST OF THE SITE ---

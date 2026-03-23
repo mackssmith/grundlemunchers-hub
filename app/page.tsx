@@ -6,7 +6,7 @@ export default async function Home() {
   const leagues = await getSleeperData(TARGET_LEAGUES);
   const allTimeManagers = await getAllTimeManagerStats();
 
-  // --- 1. CALCULATE TOP 3 MANAGERS (AGGREGATED BY USERNAME) ---
+  // --- 1. CALCULATE TOP 3 MANAGERS ---
   const managerTotals: Record<string, { name: string, totalWins: number, totalFpts: number, leaguesPlayed: number }> = {};
   
   Object.values(leagues).forEach((leagueData: any) => {
@@ -33,7 +33,7 @@ export default async function Home() {
     .sort((a, b) => b.totalFpts - a.totalFpts)
     .slice(0, 3);
 
-  // --- 2. HARDCODED POSITIONAL LEADERS (With Headshots!) ---
+  // --- 2. POSITIONAL LEADERS ---
   const topNFLPlayers = [
     { 
       position: "QB", name: "Josh Allen", team: "BUF", points: 364.62, 
@@ -45,179 +45,191 @@ export default async function Home() {
     },
     { 
       position: "WR", name: "Puka Nacua", team: "LAR", points: 311.5, 
-      image: "https://sleepercdn.com/content/nfl/players/thumb/9167.jpg" 
+      image: "https://sleepercdn.com/content/nfl/players/thumb/9493.jpg" 
     },
     { 
       position: "WR", name: "Jaxon Smith-Njigba", team: "SEA", points: 302.4, 
-      image: "https://sleepercdn.com/content/nfl/players/thumb/9205.jpg" 
+      image: "https://sleepercdn.com/content/nfl/players/thumb/9488.jpg" 
     },
     { 
       position: "TE", name: "Trey McBride", team: "ARI", points: 252.9, 
-      image: "https://sleepercdn.com/content/nfl/players/thumb/8150.jpg" 
+      image: "https://sleepercdn.com/content/nfl/players/thumb/8130.jpg" 
     },
   ];
 
   return (
-    <main className="min-h-screen bg-slate-100 text-slate-900 font-sans selection:bg-blue-500/30 pb-20">
+    <main className="min-h-screen bg-slate-50 text-slate-900 font-sans selection:bg-blue-500/30 pb-20">
       
-      {/* --- HERO SECTION --- */}
-      <header className="bg-slate-50 border-b-4 border-b-red-600 pt-16 pb-12 px-8 text-center relative shadow-sm">
-         <div className="absolute top-0 left-0 w-full h-1 bg-slate-900"></div>
-         <h1 className="text-5xl md:text-6xl font-black text-slate-900 tracking-tighter uppercase italic mb-3">
-            Grundle<span className="text-red-600">Munchers</span>
-         </h1>
-         <p className="text-slate-500 font-bold tracking-[0.2em] uppercase text-sm md:text-base">
-            Official Fantasy Football Hub
-         </p>
-      </header>
-
-      <div className="p-6 md:p-8 max-w-6xl mx-auto space-y-16 mt-4">
-
-        {/* --- CHAMPIONS GRID --- */}
-        <section id="champions">
-          <h2 className="text-2xl font-black text-slate-900 mb-6 uppercase tracking-wider flex items-center gap-3">
-            <span className="w-2 h-6 bg-yellow-500 rounded-sm"></span> 
-            Reigning Champions
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      {/* --- 1. THE APP HEADER --- */}
+      <nav className="sticky top-0 z-50 bg-white border-b border-slate-200 px-4 md:px-8 py-4 flex items-center justify-between shadow-sm">
+         {/* Logo is now a clickable home link */}
+         <Link href="/" className="font-black text-2xl tracking-tighter uppercase italic text-slate-900 hover:opacity-80 transition-opacity">
+            Grundle<span className="text-blue-600">Munchers</span>
+         </Link>
+         
+         {/* Dynamic Leagues Navigation */}
+         <div className="hidden lg:flex items-center gap-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
             {Object.entries(leagues).map(([league_id, data]: [string, any]) => (
-              <Link href={`/league/${league_id}`} key={league_id} className="group block">
-                <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6 hover:border-blue-500 hover:shadow-md transition-all duration-300 relative overflow-hidden shadow-sm group-hover:-translate-y-1">
-                  <div className="absolute -top-4 -right-4 text-7xl opacity-5 group-hover:opacity-10 transition-opacity grayscale group-hover:grayscale-0">🏆</div>
-                  <p className="text-slate-500 text-xs font-bold uppercase tracking-widest mb-1">{data.name}</p>
-                  <p className="text-2xl font-black text-slate-900 group-hover:text-blue-700 transition-colors">{data.champ}</p>
-                  <div className="mt-4 flex items-center text-xs text-blue-600 font-bold uppercase tracking-wider group-hover:text-blue-800 transition-colors">
-                    View League Data &rarr;
-                  </div>
-                </div>
-              </Link>
+                <Link href={`/league/${league_id}`} key={league_id} className="hover:text-blue-600 transition-colors truncate max-w-[150px]">
+                    {data.name}
+                </Link>
             ))}
-          </div>
-        </section>
+         </div>
+         
+         {/* Clean SVG User Icon */}
+         <div className="w-10 h-10 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-400 hover:text-blue-600 hover:border-blue-200 transition-colors cursor-pointer shrink-0">
+             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+             </svg>
+         </div>
+      </nav>
 
-        {/* --- MAIN DASHBOARD GRID --- */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      {/* --- 2. MAIN DASHBOARD GRID --- */}
+      <div className="p-4 md:p-8 max-w-[1600px] mx-auto mt-4">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             
-            {/* LEFT COLUMN: The Leaderboards */}
-            <div className="lg:col-span-2 space-y-10">
-                <section id="best-performers">
-                    <h2 className="text-2xl font-black text-slate-900 mb-6 uppercase tracking-wider flex items-center gap-3">
-                        <span className="w-2 h-6 bg-blue-600 rounded-sm"></span> 
-                        Global Leaderboards
-                    </h2>
+            {/* LEFT RAIL: The League Hub */}
+            <div className="lg:col-span-3">
+                <div className="bg-white border border-slate-200 rounded-[32px] p-6">
+                    <div className="flex items-center mb-6 px-2">
+                        <h2 className="text-sm font-medium text-slate-500 tracking-wide uppercase">Active Leagues</h2>
+                    </div>
                     
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        {/* Current Season Managers */}
-                        <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow">
-                            <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4 border-b border-slate-200 pb-3">Latest Season Top 3</h3>
-                            <ul className="space-y-4">
-                                {top3Managers.map((manager, i) => (
-                                    <li key={i} className="flex justify-between items-center group">
-                                        <div className="flex items-center gap-4">
-                                            <span className={`font-black text-xl w-6 text-center ${i === 0 ? 'text-yellow-500' : i === 1 ? 'text-slate-400' : 'text-amber-700'}`}>{i + 1}</span>
-                                            <div>
-                                                <p className="font-bold text-slate-900 group-hover:text-blue-700 transition-colors">{manager.name}</p>
-                                                <p className="text-xs text-slate-500 font-medium">{manager.leaguesPlayed} Leagues • {manager.totalWins} Wins</p>
-                                            </div>
-                                        </div>
-                                        <span className="font-bold text-slate-700 bg-slate-100 px-3 py-1 rounded-lg text-sm border border-slate-200">
-                                            {Math.round(manager.totalFpts * 100) / 100}
-                                        </span>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
+                    <div className="flex flex-col">
+                        {Object.entries(leagues).map(([league_id, data]: [string, any], index, array) => (
+                        <Link href={`/league/${league_id}`} key={league_id} className={`group block py-4 px-2 hover:bg-slate-50 rounded-2xl transition-colors ${index !== array.length - 1 ? 'border-b border-slate-100' : ''}`}>
+                            <div className="flex items-center justify-between">
+                                <div>
+                                    <p className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.2em] mb-1">{data.name}</p>
+                                    <p className="text-lg font-light text-slate-900 tracking-tight group-hover:text-blue-600 transition-colors">{data.champ}</p>
+                                </div>
+                                <div className="text-slate-300 group-hover:text-blue-500 group-hover:translate-x-1 transition-all">
+                                    &rarr;
+                                </div>
+                            </div>
+                        </Link>
+                        ))}
+                    </div>
+                </div>
+            </div>
 
-                        {/* All-Time Managers (Hall of Fame) */}
-                        <div className="bg-gradient-to-br from-amber-50 to-orange-50/50 border border-amber-200 rounded-2xl p-6 shadow-sm relative overflow-hidden hover:shadow-md transition-shadow">
-                            <h3 className="text-xs font-bold text-amber-700 uppercase tracking-widest mb-4 border-b border-amber-200/50 pb-3">All-Time Hall of Fame</h3>
-                            <ul className="space-y-4 relative z-10">
+            {/* CENTER FEED: Global Rankings */}
+            <div className="lg:col-span-6">
+                <div className="bg-white border border-slate-200 rounded-[32px] overflow-hidden flex flex-col h-full">
+                    
+                    {/* Top Half: Current Season */}
+                    <div className="p-8 pb-10">
+                        <div className="flex items-center mb-8">
+                            <h2 className="text-sm font-medium text-slate-500 tracking-wide uppercase">Latest Season Leaders</h2>
+                        </div>
+                        <ul className="space-y-2">
+                            {top3Managers.map((manager, i) => (
+                                <li key={i} className="flex justify-between items-center group/item hover:bg-slate-50 p-3 -mx-3 rounded-2xl transition-colors">
+                                    <div className="flex items-center gap-4">
+                                        <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-xl font-medium ${i === 0 ? 'bg-yellow-100 text-yellow-700' : i === 1 ? 'bg-slate-100 text-slate-600' : 'bg-orange-50 text-orange-700'}`}>
+                                            {i + 1}
+                                        </div>
+                                        <div>
+                                            <p className="font-medium text-slate-900 text-lg tracking-tight group-hover/item:text-blue-600 transition-colors">{manager.name}</p>
+                                            <p className="text-sm text-slate-400 font-light">{manager.leaguesPlayed} Leagues • {manager.totalWins} Wins</p>
+                                        </div>
+                                    </div>
+                                    <span className="font-light text-3xl text-slate-800 tracking-tighter">
+                                        {Math.round(manager.totalFpts)}
+                                    </span>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+
+                    {/* Bottom Half: All-Time Hall of Fame */}
+                    <div className="relative bg-[#0d131f] p-8 mt-auto group flex-grow">
+                        <div className="absolute top-0 left-0 w-full h-[1px] bg-slate-800"></div>
+                        <div className="absolute top-0 right-0 w-64 h-64 bg-amber-500/10 blur-[80px] rounded-full pointer-events-none group-hover:bg-amber-500/20 transition-all duration-700"></div>
+                        
+                        <div className="relative z-10">
+                            <div className="flex items-center mb-8">
+                                <h3 className="text-sm font-medium text-slate-400 tracking-wide uppercase">All-Time Hall of Fame</h3>
+                            </div>
+                            <ul className="space-y-2">
                                 {allTimeManagers.map((manager, i) => (
-                                    <li key={i} className="flex justify-between items-center group">
+                                    <li key={i} className="flex justify-between items-center group/item hover:bg-white/5 p-3 -mx-3 rounded-2xl transition-colors">
                                         <div className="flex items-center gap-4">
-                                            <span className="font-black text-xl w-6 text-center text-amber-600">{i + 1}</span>
+                                            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-xl font-medium border ${i === 0 ? 'bg-amber-500/20 border-amber-500/30 text-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.2)]' : 'bg-slate-800/50 border-slate-700 text-slate-400'}`}>
+                                                {i + 1}
+                                            </div>
                                             <div>
-                                                <p className="font-bold text-slate-900 group-hover:text-amber-700 transition-colors">{manager.name}</p>
-                                                <p className="text-xs text-amber-700/70 font-medium">{manager.leaguesPlayed} Seasons • {manager.totalWins} Wins</p>
+                                                <p className="font-medium text-white text-lg tracking-tight group-hover/item:text-amber-400 transition-colors">{manager.name}</p>
+                                                <p className="text-sm text-slate-400 font-light">{manager.leaguesPlayed} Seasons • {manager.totalWins} Wins</p>
                                             </div>
                                         </div>
-                                        <span className="font-black text-amber-700">
-                                            {Math.round(manager.totalFpts)} <span className="text-xs text-amber-600 font-bold">pts</span>
+                                        <span className="font-light text-3xl text-amber-400 tracking-tighter drop-shadow-[0_0_8px_rgba(251,191,36,0.3)]">
+                                            {Math.round(manager.totalFpts)}
                                         </span>
                                     </li>
                                 ))}
                             </ul>
                         </div>
                     </div>
-                </section>
 
-                {/* Positional Leaders (With Images!) */}
-                <section>
-                    <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow">
-                        <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4 border-b border-slate-200 pb-3">Positional Scoring Leaders</h3>
-                        <div className="grid grid-cols-1 gap-3">
+                </div>
+            </div>
+
+            {/* RIGHT RAIL: Kingsley's Corner & Players */}
+            <div className="lg:col-span-3">
+                <div className="bg-white border border-slate-200 rounded-[32px] p-6 h-full">
+                    
+                    {/* Kingsley's Corner */}
+                    <div className="mb-10">
+                        <div className="flex items-center justify-between mb-6 px-2">
+                            <h2 className="text-sm font-medium text-slate-500 tracking-wide uppercase">Kingsley's Corner</h2>
+                        </div>
+                        
+                        <div className="rounded-[20px] overflow-hidden border border-slate-100 bg-slate-50 mb-6">
+                            <VideoPlayer videoId="O20xJkVpi90" />
+                        </div>
+                        
+                        <div className="px-2">
+                            <h3 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3">Latest Takes</h3>
+                            <ul className="space-y-4">
+                                {mockKingsleyTakes.map((take, index) => (
+                                    <li key={index} className="border-l-2 border-slate-200 pl-4 py-1">
+                                        <p className="text-xs font-light text-slate-700 leading-relaxed tracking-tight">"{take}"</p>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    </div>
+
+                    {/* Clean Divider Line */}
+                    <hr className="border-slate-100 my-8" />
+
+                    {/* Positional Leaders */}
+                    <div className="px-2">
+                        <div className="flex items-center mb-6">
+                            <h3 className="text-sm font-medium text-slate-500 tracking-wide uppercase">Top Scoring</h3>
+                        </div>
+                        <div className="flex flex-col gap-5">
                             {topNFLPlayers.map((player) => (
-                                <div key={player.name} className="bg-white border border-slate-200 rounded-xl p-3 flex items-center justify-between hover:border-blue-300 transition-colors group shadow-sm">
-                                    <div className="flex items-center gap-4">
-                                        
-                                        {/* Light Mode Player Headshot */}
-                                        <div className="relative">
-                                            <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-slate-100 group-hover:border-blue-400 shadow-sm transition-all bg-slate-100 flex items-center justify-center pt-2">
-                                                {/* eslint-disable-next-line @next/next/no-img-element */}
-                                                <img src={player.image} alt={player.name} className="w-11 h-11 object-cover" />
-                                            </div>
-                                        </div>
-
+                                <div key={player.name} className="flex items-center justify-between group cursor-pointer">
+                                    <div className="flex items-center gap-3">
+                                        <img src={player.image} alt={player.name} className="w-10 h-10 rounded-full bg-slate-50 object-cover border border-slate-200 group-hover:border-blue-400 transition-colors" />
                                         <div>
-                                            <p className="font-bold text-slate-900">{player.name}</p>
-                                            <div className="flex items-center gap-2 mt-1">
-                                                <span className="text-[10px] font-black text-blue-600 uppercase tracking-wider">{player.position}</span>
-                                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">| {player.team}</span>
+                                            <p className="font-medium text-slate-900 text-sm group-hover:text-blue-600 transition-colors tracking-tight">{player.name}</p>
+                                            <div className="flex items-center gap-1.5 mt-0.5">
+                                                <span className="text-[9px] font-bold text-blue-600 uppercase tracking-wider">{player.position}</span>
                                             </div>
                                         </div>
                                     </div>
-                                    <div className="text-right">
-                                        <p className="font-black text-lg text-slate-600 group-hover:text-blue-600 transition-colors">
-                                            {player.points}
-                                        </p>
-                                    </div>
+                                    <p className="font-light text-lg text-slate-600 group-hover:text-blue-600 transition-colors tracking-tighter">
+                                        {Math.round(player.points)}
+                                    </p>
                                 </div>
                             ))}
                         </div>
                     </div>
-                </section>
-            </div>
 
-            {/* RIGHT COLUMN: Kingsley's Corner */}
-            <div className="lg:col-span-1">
-                <section id="kingsleys-corner" className="bg-slate-50 border-t-4 border-t-red-600 border border-slate-200 rounded-2xl overflow-hidden shadow-md sticky top-8">
-                    <div className="p-6 bg-gradient-to-b from-white to-slate-50">
-                        <div className="flex items-center justify-between mb-4">
-                            <h2 className="text-xl font-black text-slate-900 uppercase tracking-tight italic">
-                                Kingsley's Corner
-                            </h2>
-                            <span className="bg-red-600 text-white text-[10px] font-bold uppercase tracking-widest px-2 py-1 rounded animate-pulse shadow-sm">
-                                Latest
-                            </span>
-                        </div>
-                        
-                        <div className="mb-6 rounded-xl overflow-hidden ring-1 ring-slate-200 shadow-sm">
-                            <VideoPlayer videoId="O20xJkVpi90" />
-                        </div>
-                        
-                        <div className="takes">
-                            <h3 className="text-xs font-bold text-red-600 uppercase tracking-widest mb-4">The Hot Takes</h3>
-                            <ul className="space-y-3">
-                                {mockKingsleyTakes.map((take, index) => (
-                                    <li key={index} className="pl-4 border-l-4 border-slate-200 py-1 hover:border-red-500 transition-colors">
-                                        <p className="text-sm font-medium text-slate-700 italic">"{take}"</p>
-                                        <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mt-2">— Kingsley</p>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                    </div>
-                </section>
+                </div>
             </div>
             
         </div>
